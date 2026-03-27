@@ -1,161 +1,213 @@
-# 🧠 PapyrAI
+# PapyrAI
 
-> **“From Markdown to masterpiece.”**  
-> PapyrAI is a minimal, ultra-fast CLI tool that forges all your `.md` files into a single, elegant PDF —  
-> perfect for AI documentation, research exports, or NotebookLM input.
+PapyrAI builds polished PDFs from Markdown repositories and imported web pages.
+It now supports declarative config, manifest-driven section ordering, output profiles, preflight checks, caching, and batch sitemap exports.
 
----
+## What Changed
 
-## 🚀 Purpose
+- `papyrai.yml` / `papyrai.yaml` config autodiscovery
+- Manifest-driven section ordering via `--manifest`
+- Built-in profiles: `print`, `screen`, `notebooklm`
+- Document metadata: title, subtitle, author, date, language, logo, TOC, numbering
+- Better include/exclude filters on relative paths and basenames
+- Preflight mode with missing-image and duplicate-heading checks
+- Incremental cache under `.papyrai-cache/`
+- `--dry-run` / `--preflight-only` JSON output for automation
+- Batch sitemap mode with `--jobs`, `--resume`, `--report`, `--retries`
+- Integration tests for build and batch flows
 
-PapyrAI automates documentation export for modern AI, dev, and research projects.  
-It merges your Markdown structure (`README.md`, `/docs`, and root notes) into one polished PDF,  
-with page breaks, table of contents, syntax highlighting, and consistent style.
+## Entry Points
 
----
-
-## ✨ Features
-
-- 🧩 **Automatic structure detection**
-  - `README.md` (or chosen root) first  
-  - All `docs/**/*.md` files next  
-  - Remaining `.md` files in repo root last  
-  - Then all other folders recursively  
-
-- 🧱 **Page breaks** between files (HTML + LaTeX compatible)
-- 📑 **Auto-generated Table of Contents**
-- 🎨 **Syntax highlighting** (`--highlight-style=kate`)
-- 🧠 **Supports Tectonic / wkhtmltopdf / xelatex / pdflatex**
-- 🪶 **No dependencies beyond Pandoc**
-- 🗒️ **Optional intro, URL-metadata intro, web-scraped section, and credits**
-- 🗺️ **Batch mode from sitemap.xml (one PDF per URL, preserving path structure)**
-- 💡 **Perfect for NotebookLM, whitepapers, and versioned docs**
-- 🧰 **Clean temp handling & exclusion filters** (`--exclude`)
-
----
-
-## 🧰 Installation
-
-### Ubuntu / WSL2
 ```bash
-sudo apt-get update
-sudo apt-get install -y pandoc wkhtmltopdf
-sudo snap install tectonic    # optional, for better typography
+./scripts/build_proml_pdf.sh
+./scripts/batch_sitemap_pdfs.sh
 ```
 
-### macOS
+Both wrappers now delegate to [`scripts/papyrai.py`](scripts/papyrai.py).
+
+## Requirements
+
+Required:
+
+- `python3`
+- `pandoc`
+- One PDF engine: `tectonic`, `wkhtmltopdf`, `xelatex`, or `pdflatex`
+- `PyYAML`
+
+Recommended for better web extraction:
+
+- `beautifulsoup4`
+- `lxml`
+
+## Quick Start
+
+Classic repo build:
+
 ```bash
-brew install pandoc tectonic
+./scripts/build_proml_pdf.sh --baseURL . --ALL output.pdf
 ```
 
----
-
-## ⚙️ Usage
+Dry-run the resolved plan instead of rendering:
 
 ```bash
-./scripts/build_proml_pdf.sh --baseURL <path> --ALL [--intro "<text>"] [--url-meta <https://...>] [--url <https://...>] [--credits "<text>"] [--exclude <glob> ...] [--no-images] <outfile.pdf>
+./scripts/build_proml_pdf.sh --baseURL . --ALL --dry-run
 ```
 
-### Examples
-```bash
-# Standard run
-./scripts/build_proml_pdf.sh --baseURL /path/to/project --ALL output.pdf
+Strict preflight only:
 
-# Add intro and credits
-./scripts/build_proml_pdf.sh --baseURL /path/to/project --ALL \
-  --intro "Title: My Project" \
-  --credits "Team: Docs squad" \
+```bash
+./scripts/build_proml_pdf.sh --baseURL . --ALL --preflight-only --strict
+```
+
+Use the screen profile explicitly:
+
+```bash
+./scripts/build_proml_pdf.sh --baseURL . --ALL --profile screen out.pdf
+```
+
+## Config
+
+PapyrAI auto-loads `papyrai.yml`, `papyrai.yaml`, `.papyrai.yml`, or `.papyrai.yaml` from the current directory or base repo.
+A full example lives in [`papyrai.yml.example`](papyrai.yml.example).
+
+Example:
+
+```yaml
+document:
+  title: "My Project Book"
+  subtitle: "Versioned internal documentation"
+  author: "Docs Team"
+  date: "2026-03-27"
+  toc: true
+  number_sections: true
+  title_page: true
+
+build:
+  profile: print
+  cache_dir: .papyrai-cache
+  exclude:
+    - "docs/drafts/**"
+    - "CHANGELOG.md"
+
+sections:
+  - type: intro
+    text: |
+      Internal export for release review.
+  - type: auto
+  - type: credits
+    text: |
+      Generated with PapyrAI.
+```
+
+## Section Types
+
+Supported section types in config/manifest:
+
+- `auto`
+- `intro`
+- `credits`
+- `readme`
+- `file`
+- `glob`
+- `url-meta`
+- `url`
+- `markdown`
+
+`auto` preserves the original collection order:
+
+1. root `README.md`
+2. `docs/**/*.md`
+3. root-level `*.md` excluding `README`
+4. remaining markdown recursively
+
+## Manifest Override
+
+Use a manifest to change order without touching the main config:
+
+```bash
+./scripts/build_proml_pdf.sh \
+  --baseURL . \
+  --config ./papyrai.yml \
+  --manifest ./release-manifest.yml \
   output.pdf
+```
 
-# Pull a web page into the PDF
-./scripts/build_proml_pdf.sh --baseURL /path/to/project --ALL --url https://example.com/blog/post output.pdf
+Example manifest:
 
-# Use page metadata as the intro, plus the page content
-./scripts/build_proml_pdf.sh --baseURL /path/to/project --ALL \
-  --url-meta https://example.com/blog/post \
-  --url https://example.com/blog/post \
-  output.pdf
+```yaml
+sections:
+  - type: intro
+    text: "Release candidate export"
+  - type: file
+    path: README.md
+  - type: glob
+    pattern: docs/release/**/*.md
+  - type: credits
+    text: "Prepared by PapyrAI"
+```
 
-# Only intro + URL + credits (utan lokala .md-filer)
-EMPTY_DIR=$(mktemp -d)
-./scripts/build_proml_pdf.sh --baseURL "$EMPTY_DIR" --ALL \
-  --intro "Example intro text" \
-  --url https://example.com/blog/post \
-  --credits "Source: example.com" \
-  output.pdf
+## Profiles
 
-# Alternativt, kvar i repo-roten men exkludera alla .md
-./scripts/build_proml_pdf.sh --baseURL /path/to/project --ALL --exclude "*.md" \
-  --intro "..." --url https://... --credits "..." out.pdf
+Built-in profiles:
 
-# Exclude changelog and drafts
-./scripts/build_proml_pdf.sh --baseURL /path/to/project --ALL --exclude CHANGELOG.md --exclude "DRAFT*.md" output.pdf
+- `print`: defaults to `tectonic`, TOC on, numbered sections on
+- `screen`: defaults to `wkhtmltopdf`, TOC on, numbered sections off
+- `notebooklm`: TOC off, numbering off, images off
 
-# Custom metadata
-TITLE="ProML — AI Prompt Markup Language" AUTHOR="Johan Caripson" ./scripts/build_proml_pdf.sh --baseURL . --ALL output.pdf
+Config values can override a built-in profile, and CLI profiles can override config defaults.
 
-### Batch: sitemap.xml → en PDF per URL
+## Web Import
+
+Single-page import:
+
 ```bash
-# Hämtar sitemap, plockar titel/meta för filnamn (mellanslag → "_") och
-# sparar samma katalogstruktur som URL:en under ./exports
-./scripts/batch_sitemap_pdfs.sh --sitemap https://www.gymnasieskolan.se/sitemaps/kurser.xml \
-  --outdir ./exports
-
-# Begränsa till de första 5 URL:erna (t.ex. för snabbtest)
-./scripts/batch_sitemap_pdfs.sh --sitemap ./sitemap.xml --outdir ./exports --limit 5
-```
+./scripts/build_proml_pdf.sh \
+  --baseURL . \
+  --url-meta https://example.com/post \
+  --url https://example.com/post \
+  imported.pdf
 ```
 
----
+PapyrAI caches fetched HTML and tries to extract the main article area before converting it to Markdown.
 
-## 🧪 Output Example
+## Batch Sitemap Export
 
-Given this repo structure:
-```
-README.md
-docs/
-  ├─ intro.md
-  ├─ syntax.md
-  └─ cli.md
-CHANGELOG.md
-tutorials/
-  ├─ overview.md
-  └─ examples.md
+```bash
+./scripts/batch_sitemap_pdfs.sh \
+  --sitemap ./sitemap.xml \
+  --outdir ./exports \
+  --jobs 4 \
+  --report ./exports/report.jsonl \
+  --resume \
+  --pdf-engine wkhtmltopdf
 ```
 
-PapyrAI produces:
-```
-ProML.pdf
-├─ Cover page (title, author, date)
-├─ Table of Contents
-├─ README.md content
-├─ docs/ content (sorted)
-├─ root-level markdown
-└─ all other folders recursively
-```
+Batch features:
 
----
+- one PDF per sitemap URL
+- path-preserving export directories
+- parallel workers via `--jobs`
+- resumable reruns via `--resume`
+- append-only JSONL or CSV reporting via `--report`
+- retry loop via `--retries`
 
-## 🛠 Script Reference
+## Testing
 
-All logic lives in:
-
-```
-scripts/build_proml_pdf.sh
+```bash
+python3 -m unittest tests.test_papyrai -v
 ```
 
-This script:
-- Detects available PDF engines (`tectonic`, `wkhtmltopdf`, etc.)
-- Collects and orders Markdown files
-- Merges them with page breaks
-- Builds a PDF via Pandoc (with fallback for Tectonic snap limitations)
-- Cleans up temp files after build
+The suite covers:
 
----
+- config/profile resolution
+- strict preflight output
+- manifest-driven PDF build
+- batch export plus resume/report behavior
 
-## 🧾 License
+## Repo Files
 
-MIT License © 2025 Johan Caripson  
-See `LICENSE` for details.
-
----
+- [`scripts/papyrai.py`](scripts/papyrai.py): core implementation
+- [`scripts/build_proml_pdf.sh`](scripts/build_proml_pdf.sh): build wrapper
+- [`scripts/batch_sitemap_pdfs.sh`](scripts/batch_sitemap_pdfs.sh): batch wrapper
+- [`papyrai.yml.example`](papyrai.yml.example): example config
+- [`tests/test_papyrai.py`](tests/test_papyrai.py): integration tests

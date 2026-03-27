@@ -1,0 +1,5 @@
+.papyrai-cache/
+__pycache__/
+*.pyc
+*.pdf
+exports/

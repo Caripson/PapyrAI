@@ -1,0 +1,10 @@
+document:
+  title: "Fixture Book"
+  author: "PapyrAI Tests"
+  toc: true
+  number_sections: true
+build:
+  profile: screen
+  highlight_style: tango
+sections:
+  - type: auto

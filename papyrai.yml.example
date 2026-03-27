@@ -1,0 +1,36 @@
+document:
+  title: "PapyrAI Example Book"
+  subtitle: "From Markdown to masterpiece"
+  author: "Johan Caripson"
+  date: "2026-03-27"
+  lang: "en"
+  toc: true
+  number_sections: true
+  title_page: true
+
+build:
+  profile: print
+  highlight_style: breezeDark
+  cache_dir: .papyrai-cache
+  exclude:
+    - "CHANGELOG.md"
+    - "docs/drafts/**"
+
+sections:
+  - type: intro
+    title: "Overview"
+    text: |
+      This book was assembled from a declarative PapyrAI config.
+  - type: auto
+  - type: credits
+    text: |
+      Generated with PapyrAI.
+
+profiles:
+  notebooklm:
+    document:
+      toc: false
+      number_sections: false
+    build:
+      no_images: true
+      pdf_engine: wkhtmltopdf
