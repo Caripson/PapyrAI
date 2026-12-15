@@ -3,6 +3,8 @@
 PapyrAI builds polished PDFs from Markdown repositories and imported web pages.
 It now supports declarative config, manifest-driven section ordering, output profiles, preflight checks, caching, and batch sitemap exports.
 
+[Project site and quick start](https://caripson.github.io/PapyrAI/)
+
 ## What Changed
 
 - `papyrai.yml` / `papyrai.yaml` config autodiscovery

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f4">
+  <title>PapyrAI — Turn Markdown into polished PDFs</title>
+  <meta name="description" content="PapyrAI is a command-line tool that turns Markdown repositories and web pages into PDFs for documentation, handbooks, and research.">
+  <link rel="canonical" href="https://caripson.github.io/PapyrAI/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PapyrAI — Turn Markdown into polished PDFs">
+  <meta property="og:description" content="Package Markdown files and web pages into a shareable PDF.">
+  <meta property="og:url" content="https://caripson.github.io/PapyrAI/">
+  <meta property="og:image" content="https://caripson.github.io/PapyrAI/assets/paper-to-pdf.jpg">
+  <meta property="og:image:alt" content="A cobalt-blue report stacked on three ivory sheets of paper">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="PapyrAI home"><span class="brand-mark" aria-hidden="true"></span>PapyrAI</a>
+      <nav aria-label="Main navigation">
+        <a href="#use-cases">Use cases</a>
+        <a href="#quick-start">Quick start</a>
+        <a href="#features">Features</a>
+      </nav>
+      <a class="repo-link" href="https://github.com/Caripson/PapyrAI">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="container hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Command-line PDF builder</p>
+        <h1 id="hero-title">Turn Markdown into <span>polished PDFs.</span></h1>
+        <p class="hero-description">Bring Markdown files and web pages together in one shareable PDF. Choose what goes in, set the order, and run the same build whenever your sources change.</p>
+        <div class="hero-actions">
+          <a class="button" href="#quick-start">Get started <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="https://github.com/Caripson/PapyrAI#readme">Read the docs <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <img class="hero-image" src="assets/paper-to-pdf.jpg" width="1254" height="1254" fetchpriority="high" alt="A cobalt-blue report stacked on three ivory sheets of paper">
+    </section>
+
+    <section class="section audience" id="use-cases" aria-labelledby="audience-title">
+      <div class="container">
+        <h2 id="audience-title">Who is PapyrAI for?</h2>
+        <div class="audience-grid">
+          <article>
+            <h3>Technical writers</h3>
+            <p>Turn a documentation folder into a handbook with a cover page, a table of contents, and numbered sections.</p>
+          </article>
+          <article>
+            <h3>Developers</h3>
+            <p>Give reviewers a single PDF of your README, setup guides, and architecture notes. Keep the export reproducible with a YAML config.</p>
+          </article>
+          <article>
+            <h3>Researchers and analysts</h3>
+            <p>Combine notes and selected web pages into a reading packet for collaborators or a PDF tailored for NotebookLM.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section quick-start" id="quick-start" aria-labelledby="quick-start-title">
+      <div class="container quick-layout">
+        <div>
+          <p class="eyebrow">Quick start</p>
+          <h2 id="quick-start-title">Build your first PDF.</h2>
+          <p class="section-description">Install Python&nbsp;3, Pandoc, and a PDF engine. PapyrAI can use Tectonic, wkhtmltopdf, XeLaTeX, or pdfLaTeX.</p>
+          <p class="section-description">Run these commands to build <code>output.pdf</code> from the PapyrAI README. To build your project, pass its directory to <code>--baseURL</code> and adjust the exclude pattern.</p>
+          <a class="text-link" href="https://github.com/Caripson/PapyrAI#quick-start">More build examples <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="terminal" aria-label="Shell commands">
+          <div class="terminal-bar">
+            <span class="terminal-title"><span aria-hidden="true">&gt;_</span> Terminal</span>
+            <button type="button" class="copy-button" aria-label="Copy commands" hidden>Copy</button>
+          </div>
+          <pre tabindex="0" aria-label="Quick start commands"><code id="quick-start-commands">git clone \
+  https://github.com/Caripson/PapyrAI.git
+cd PapyrAI
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install PyYAML
+
+./scripts/build_proml_pdf.sh \
+  --baseURL . --ALL \
+  --exclude 'tests/**' output.pdf</code></pre>
+          <p class="terminal-note">For Bash or Zsh. Use <code>--dry-run</code> to preview the build plan.</p>
+          <span class="sr-only" role="status" id="copy-status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <h2 id="features-title">Control what goes into each PDF.</h2>
+        <div class="features-grid">
+          <article>
+            <h3>Choose and order sections</h3>
+            <p>Use a YAML manifest to combine files, globs, web pages, and custom text in the order you want.</p>
+            <a class="text-link" href="https://github.com/Caripson/PapyrAI#manifest-override">Manifest example <span aria-hidden="true">↗</span></a>
+          </article>
+          <article>
+            <h3>Pick an output profile</h3>
+            <p>Use <code>print</code> for numbered sections, <code>screen</code> for on-screen reading, or <code>notebooklm</code> for an export without images.</p>
+            <a class="text-link" href="https://github.com/Caripson/PapyrAI#profiles">Profile settings <span aria-hidden="true">↗</span></a>
+          </article>
+          <article>
+            <h3>Check before rendering</h3>
+            <p>Run preflight checks to catch missing local images and duplicate headings. Use JSON output in scripts and CI.</p>
+            <a class="text-link" href="https://github.com/Caripson/PapyrAI#quick-start">Preflight command <span aria-hidden="true">↗</span></a>
+          </article>
+          <article>
+            <h3>Export a whole sitemap</h3>
+            <p>Build one PDF per URL, run exports in parallel, and resume where a previous run left off.</p>
+            <a class="text-link" href="https://github.com/Caripson/PapyrAI#batch-sitemap-export">Batch export guide <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="#top" aria-label="PapyrAI, back to top"><span class="brand-mark" aria-hidden="true"></span>PapyrAI</a>
+      <div class="footer-links">
+        <a href="https://github.com/Caripson/PapyrAI">Source code <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Caripson/PapyrAI/issues">Report an issue <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
